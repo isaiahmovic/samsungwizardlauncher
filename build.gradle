@@ -1,16 +1,3 @@
 plugins {
-    id "com.android.application" version "8.5.2"
-}
-
-android {
-    namespace "com.wizard.launcher"
-    compileSdk 34
-
-    defaultConfig {
-        applicationId "com.wizard.launcher"
-        minSdk 21
-        targetSdk 34
-        versionCode 2
-        versionName "2.0"
-    }
+    id "com.android.application" version "8.5.2" apply false
 }
