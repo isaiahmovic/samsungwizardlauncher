@@ -121,15 +121,12 @@ public class MainActivity extends Activity {
         return l;
     }
 
-    String fancy(String s) {
-        String up = "𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙";
-        String low = "𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳";
+        String fancy(String s) {
         StringBuilder o = new StringBuilder();
         for (char c : s.toCharArray()) {
-            if (c>='A' && c<='Z') o.append(up.substring((c-'A')*2,(c-'A')*2+2));
-            else if (c>='a' && c<='z') o.append(low.substring((c-'a')*2,(c-'a')*2+2));
+            if (c>='A' && c<='Z') o.appendCodePoint(0x1D400 + c - 'A');
+            else if (c>='a' && c<='z') o.appendCodePoint(0x1D41A + c - 'a');
             else o.append(c);
         }
         return o.toString();
     }
-}
