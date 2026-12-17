@@ -1,53 +1,58 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Samsung Wizard Launcher</title>
 <style>
-body{margin:0;font-family:sans-serif;background:linear-gradient(#6a5cff,#00c6ff);color:white;text-align:center}
-#clock{font-size:55px;margin-top:50px;font-weight:bold}
-#date{margin-bottom:40px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:20px}
-.icon{font-size:38px;background:rgba(255,255,255,.25);border-radius:18px;padding:14px}
-.dock{position:fixed;bottom:15px;left:15px;right:15px;background:rgba(255,255,255,.25);border-radius:25px;display:flex;justify-content:space-around;padding:12px;font-size:32px}
-a{color:white;text-decoration:none}
-</style>
-</head>
-<body>
-<div id="clock">12:00</div>
-<div id="date"></div>
-
-<div class="grid">
-<div onclick="openApp('Camera')"><div class="icon">📷</div>Camera</div>
-<div onclick="openApp('Gallery')"><div class="icon">🖼️</div>Gallery</div>
-<div onclick="openApp('Settings')"><div class="icon">⚙️</div>Settings</div>
-<div onclick="openApp('Play Store')"><div class="icon">▶️</div>Play Store</div>
-<div onclick="openApp('WhatsApp')"><div class="icon">💬</div>WhatsApp</div>
-<div onclick="openApp('Music')"><div class="icon">🎵</div>Music</div>
-<div onclick="openApp('Files')"><div class="icon">📁</div>Files</div>
-<div onclick="openApp('Clock')"><div class="icon">🕐</div>Clock</div>
-</div>
-
-<div class="dock">
-<a href="tel:">📞</a>
-<a href="sms:">💬</a>
-<a href="https://google.com">🌐</a>
-<a href="https://youtube.com">▶️</a>
-</div>
-
+*{box-sizing:border-box;font-family:Arial}body{margin:0;color:#fff;overflow:hidden;height:100vh}
+#home{height:100vh;padding:26px 16px 92px;display:flex;flex-direction:column}
+#clock{font-size:50px;font-weight:300;text-shadow:0 2px 10px #0008}
+#date{font-size:15px;margin-bottom:30px;text-shadow:0 1px 6px #000}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;text-align:center}
+.app{cursor:pointer;font-size:11px;text-shadow:0 1px 5px #000}
+.icon{width:46px;height:46px;margin:0 auto 4px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-weight:bold;box-shadow:inset 0 1px 2px #fff8,0 3px 8px #0006}
+#dock{position:fixed;left:10px;right:10px;bottom:12px;background:#ffffff33;backdrop-filter:blur(12px);border-radius:24px;padding:10px 6px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+#drawer{position:fixed;inset:0;background:#111e;backdrop-filter:blur(14px);padding:28px 16px;overflow:auto;transform:translateY(100%);transition:.3s}
+#drawer.open{transform:none}
+#search{width:100%;padding:12px;border:0;border-radius:24px;margin-bottom:22px;font-size:15px}
+.hint{text-align:center;margin-top:auto;opacity:.9;font-size:12px}
+</style></head><body>
+<div id="home"><div id="clock"></div><div id="date"></div>
+<div class="grid" id="homeApps"></div>
+<div class="hint">Swipe up for apps • Long press for wallpaper</div></div>
+<div id="dock"></div>
+<div id="drawer"><input id="search" placeholder="Search apps"><div class="grid" id="allApps"></div></div>
 <script>
-let pass=prompt("Enter Wizard Passcode:");
-if(!pass || pass!=="Wakwabubi"){
-document.body.innerHTML="<h1>🔒 Wrong Passcode</h1>";
-}
-function update(){
-let d=new Date();
-clock.innerText=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-date.innerText=d.toDateString();
-}
-setInterval(update,1000);
-update();
-function openApp(name){alert(name+" clicked");}
-</script>
-</body>
-</html>
+if(prompt("Enter passcode")!=="Wakwabubi"){document.body.innerHTML="<h2 style='padding:30px'>Wrong passcode</h2>";throw 0}
+const A=[
+["Phone","☎","linear-gradient(#4ade80,#16a34a)","tel:"],
+["Messages","💬","linear-gradient(#60a5fa,#2563eb)","sms:"],
+["Camera","◎","linear-gradient(#f9fafb,#9ca3af)","intent://#Intent;package=com.sec.android.app.camera;end"],
+["Gallery","✿","linear-gradient(#fef9c3,#f59e0b)","intent://#Intent;package=com.sec.android.gallery3d;end"],
+["WhatsApp","✆","linear-gradient(#4ade80,#128c7e)","intent://#Intent;package=com.whatsapp;end"],
+["Internet","◎","linear-gradient(#a78bfa,#6d28d9)","https://google.com"],
+["YouTube","▶","linear-gradient(#f87171,#dc2626)","intent://#Intent;package=com.google.android.youtube;end"],
+["Facebook","f","linear-gradient(#60a5fa,#1877f2)","intent://#Intent;package=com.facebook.katana;end"],
+["Play Store","▶","linear-gradient(#fff,#d1d5db)","market://details?id=com.whatsapp"],
+["Maps","⌖","linear-gradient(#fff,#86efac)","https://maps.google.com"],
+["Gmail","✉","linear-gradient(#fff,#fca5a5)","mailto:"],
+["Clock","◷","linear-gradient(#374151,#111827)","intent://#Intent;package=com.sec.android.app.clockpackage;end"],
+["Calculator","＋","linear-gradient(#6b7280,#374151)","intent://#Intent;package=com.sec.android.app.popupcalculator;end"],
+["Settings","⚙","linear-gradient(#d1d5db,#6b7280)","intent://#Intent;action=android.settings.SETTINGS;end"],
+["My Files","▭","linear-gradient(#fbbf24,#f59e0b)","intent://#Intent;package=com.sec.android.app.myfiles;end"],
+["Calendar","17","linear-gradient(#fff,#d1d5db)","intent://#Intent;package=com.samsung.android.calendar;end"],
+["djay","◉","linear-gradient(#374151,#000)","intent://#Intent;package=com.algoriddim.djay;end"],
+["GitHub","🐙","linear-gradient(#374151,#000)","intent://#Intent;package=com.github.android;end"],
+["Winlator","W","linear-gradient(#38bdf8,#0369a1)","intent://#Intent;package=com.winlator;end"]
+];
+function make(a){let d=document.createElement("div");d.className="app";d.innerHTML=`<div class="icon" style="background:${a[2]}">${a[1]}</div>${a[0]}`;d.onclick=()=>location.href=a[3];return d}
+A.slice(0,8).forEach(a=>homeApps.append(make(a)));
+A.slice(0,4).forEach(a=>dock.append(make(a)));
+function draw(q=""){allApps.innerHTML="";A.filter(a=>a[0].toLowerCase().includes(q)).forEach(a=>allApps.append(make(a)))}draw();
+search.oninput=e=>draw(e.target.value.toLowerCase());
+let y=0;addEventListener("touchstart",e=>y=e.touches[0].clientY);
+addEventListener("touchend",e=>{let d=y-e.changedTouches[0].clientY;if(d>60)drawer.classList.add("open");if(d<-60)drawer.classList.remove("open")});
+const W=["linear-gradient(160deg,#0b3d91,#7b2ff7,#00c6ff)","linear-gradient(160deg,#000,#334155)","linear-gradient(160deg,#ec4899,#7b2ff7)","linear-gradient(160deg,#064e3b,#22c55e)"];let wi=+localStorage.w||0;
+document.body.style.background=W[wi];
+let t;home.onpointerdown=()=>t=setTimeout(()=>{wi=(wi+1)%W.length;localStorage.w=wi;document.body.style.background=W[wi]},700);
+home.onpointerup=()=>clearTimeout(t);
+function tick(){let n=new Date();clock.textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});date.textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"})}tick();setInterval(tick,1000);
+</script></body></html>
