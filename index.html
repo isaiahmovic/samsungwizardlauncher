@@ -21,29 +21,36 @@
 <div id="dock"></div>
 <div id="drawer"><input id="search" placeholder="Search apps"><div class="grid" id="allApps"></div></div>
 <script>
-if(prompt("Enter passcode")!=="Wakwabubi"){document.body.innerHTML="<h2 style='padding:30px'>Wrong passcode</h2>";throw 0}
+if(localStorage.pass!=="1"){
+  if(prompt("Enter passcode")!=="Wakwabubi"){document.body.innerHTML="<h2 style='padding:30px'>Wrong passcode</h2>";throw 0}
+  localStorage.pass="1";
+}
 const A=[
 ["Phone","☎","linear-gradient(#4ade80,#16a34a)","tel:"],
 ["Messages","💬","linear-gradient(#60a5fa,#2563eb)","sms:"],
-["Camera","◎","linear-gradient(#f9fafb,#9ca3af)","intent://#Intent;package=com.sec.android.app.camera;end"],
-["Gallery","✿","linear-gradient(#fef9c3,#f59e0b)","intent://#Intent;package=com.sec.android.gallery3d;end"],
-["WhatsApp","✆","linear-gradient(#4ade80,#128c7e)","intent://#Intent;package=com.whatsapp;end"],
+["Camera","◎","linear-gradient(#f9fafb,#9ca3af)","com.sec.android.app.camera"],
+["Gallery","✿","linear-gradient(#fef9c3,#f59e0b)","com.sec.android.gallery3d"],
+["WhatsApp","✆","linear-gradient(#4ade80,#128c7e)","com.whatsapp"],
 ["Internet","◎","linear-gradient(#a78bfa,#6d28d9)","https://google.com"],
-["YouTube","▶","linear-gradient(#f87171,#dc2626)","intent://#Intent;package=com.google.android.youtube;end"],
-["Facebook","f","linear-gradient(#60a5fa,#1877f2)","intent://#Intent;package=com.facebook.katana;end"],
-["Play Store","▶","linear-gradient(#fff,#d1d5db)","market://details?id=com.whatsapp"],
-["Maps","⌖","linear-gradient(#fff,#86efac)","https://maps.google.com"],
-["Gmail","✉","linear-gradient(#fff,#fca5a5)","mailto:"],
-["Clock","◷","linear-gradient(#374151,#111827)","intent://#Intent;package=com.sec.android.app.clockpackage;end"],
-["Calculator","＋","linear-gradient(#6b7280,#374151)","intent://#Intent;package=com.sec.android.app.popupcalculator;end"],
-["Settings","⚙","linear-gradient(#d1d5db,#6b7280)","intent://#Intent;action=android.settings.SETTINGS;end"],
-["My Files","▭","linear-gradient(#fbbf24,#f59e0b)","intent://#Intent;package=com.sec.android.app.myfiles;end"],
-["Calendar","17","linear-gradient(#fff,#d1d5db)","intent://#Intent;package=com.samsung.android.calendar;end"],
-["djay","◉","linear-gradient(#374151,#000)","intent://#Intent;package=com.algoriddim.djay;end"],
-["GitHub","🐙","linear-gradient(#374151,#000)","intent://#Intent;package=com.github.android;end"],
-["Winlator","W","linear-gradient(#38bdf8,#0369a1)","intent://#Intent;package=com.winlator;end"]
+["YouTube","▶","linear-gradient(#f87171,#dc2626)","com.google.android.youtube"],
+["Facebook","f","linear-gradient(#60a5fa,#1877f2)","com.facebook.katana"],
+["Play Store","▶","linear-gradient(#fff,#d1d5db)","com.android.vending"],
+["Maps","⌖","linear-gradient(#fff,#86efac)","com.google.android.apps.maps"],
+["Gmail","✉","linear-gradient(#fff,#fca5a5)","com.google.android.gm"],
+["Clock","◷","linear-gradient(#374151,#111827)","com.sec.android.app.clockpackage"],
+["Calculator","＋","linear-gradient(#6b7280,#374151)","com.sec.android.app.popupcalculator"],
+["Settings","⚙","linear-gradient(#d1d5db,#6b7280)","com.android.settings"],
+["My Files","▭","linear-gradient(#fbbf24,#f59e0b)","com.sec.android.app.myfiles"],
+["Calendar","17","linear-gradient(#fff,#d1d5db)","com.samsung.android.calendar"],
+["djay","◉","linear-gradient(#374151,#000)","com.algoriddim.djay"],
+["GitHub","🐙","linear-gradient(#374151,#000)","com.github.android"],
+["Winlator","W","linear-gradient(#38bdf8,#0369a1)","com.winlator"]
 ];
-function make(a){let d=document.createElement("div");d.className="app";d.innerHTML=`<div class="icon" style="background:${a[2]}">${a[1]}</div>${a[0]}`;d.onclick=()=>location.href=a[3];return d}
+function openApp(u){
+  if(u.includes(":")&&!u.startsWith("com.")){location.href=u;return}
+  location.href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+u+";end";
+}
+function make(a){let d=document.createElement("div");d.className="app";d.innerHTML=`<div class="icon" style="background:${a[2]}">${a[1]}</div>${a[0]}`;d.onclick=()=>openApp(a[3]);return d}
 A.slice(0,8).forEach(a=>homeApps.append(make(a)));
 A.slice(0,4).forEach(a=>dock.append(make(a)));
 function draw(q=""){allApps.innerHTML="";A.filter(a=>a[0].toLowerCase().includes(q)).forEach(a=>allApps.append(make(a)))}draw();
