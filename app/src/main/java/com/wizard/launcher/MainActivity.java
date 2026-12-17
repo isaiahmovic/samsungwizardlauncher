@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
         if (getSharedPreferences("w",0).getBoolean("pass",false)) home();
         else pass();
     }
-
+}
     void pass() {
         EditText e = new EditText(this);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
