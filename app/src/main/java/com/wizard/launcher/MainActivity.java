@@ -47,4 +47,62 @@ TextView t=new TextView(this);
 t.setText("THIS PC BELONGS TO ISAIAH MOVIC\nSIMPLE WIZARD");
 t.setTextColor(Color.WHITE);t.setTextSize(size);t.setTypeface(serif);
 t.setGravity(Gravity.CENTER);t.setShadowLayer(6,0,2,Color.BLACK);
-return t;}
+return t;}LinearLayout page(int bg){
+LinearLayout l=new LinearLayout(this);
+l.setOrientation(LinearLayout.VERTICAL);
+l.setBackgroundColor(bg);
+l.setPadding((int)(16*dp),(int)(40*dp),(int)(16*dp),(int)(20*dp));
+l.setLayoutParams(new LinearLayout.LayoutParams(pageW,-1));
+return l;}
+void buildUI(){
+pager=new Pager(this);
+pager.setHorizontalScrollBarEnabled(false);
+pager.setFillViewport(true);
+LinearLayout row=new LinearLayout(this);
+row.setOrientation(LinearLayout.HORIZONTAL);
+LinearLayout home=page(Color.TRANSPARENT);
+home.addView(banner(17));
+clock=new TextView(this);
+clock.setTextColor(Color.WHITE);clock.setTextSize(42);clock.setTypeface(serif);
+clock.setGravity(Gravity.CENTER);clock.setShadowLayer(6,0,2,Color.BLACK);
+home.addView(clock);tick();
+home.addView(new View(this),new LinearLayout.LayoutParams(-1,0,1));
+TextView hint=new TextView(this);
+hint.setText("Swipe up or left for apps");
+hint.setTextColor(Color.WHITE);hint.setGravity(Gravity.CENTER);
+hint.setShadowLayer(6,0,2,Color.BLACK);
+hint.setPadding(0,(int)(20*dp),0,(int)(20*dp));
+hint.setOnClickListener(v->goApps());
+home.addView(hint);
+LinearLayout dock=new LinearLayout(this);
+dock.setGravity(Gravity.CENTER);
+dock.addView(dockBtn(new Intent(Intent.ACTION_DIAL)));
+dock.addView(dockBtn(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING)));
+dock.addView(dockBtn(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.google.com"))));
+dock.addView(dockBtn(new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)));
+home.addView(dock);
+final float[] sy={0};
+home.setOnTouchListener((v,ev)->{
+if(ev.getAction()==MotionEvent.ACTION_DOWN)sy[0]=ev.getY();
+if(ev.getAction()==MotionEvent.ACTION_UP&&sy[0]-ev.getY()>80)goApps();
+return false;});
+LinearLayout drawer=page(Color.argb(150,0,0,0));
+drawer.addView(banner(14));
+EditText search=new EditText(this);
+search.setHint("Search apps");search.setTextColor(Color.WHITE);
+search.setHintTextColor(Color.LTGRAY);
+drawer.addView(search);
+ScrollView sv=new ScrollView(this);
+sv.setFillViewport(true);
+grid=new GridLayout(this);
+sv.addView(grid,new ScrollView.LayoutParams(-1,-2));
+drawer.addView(sv,new LinearLayout.LayoutParams(-1,0,1));
+search.addTextChangedListener(new TextWatcher(){
+public void afterTextChanged(Editable s){load(s.toString());}
+public void beforeTextChanged(CharSequence s,int a,int b,int c){}
+public void onTextChanged(CharSequence s,int a,int b,int c){}});
+row.addView(home);row.addView(drawer);
+pager.addView(row);setContentView(pager);load("");}
+void tick(){
+if(clock!=null)clock.setText(new SimpleDateFormat("HH:mm\nEEE, d MMM",Locale.ENGLISH).format(new Date()));
+handler.postDelayed(this::tick,30000);}
