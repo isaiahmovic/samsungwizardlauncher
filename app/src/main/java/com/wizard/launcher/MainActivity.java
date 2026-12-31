@@ -105,4 +105,56 @@ row.addView(home);row.addView(drawer);
 pager.addView(row);setContentView(pager);load("");}
 void tick(){
 if(clock!=null)clock.setText(new SimpleDateFormat("HH:mm\nEEE, d MMM",Locale.ENGLISH).format(new Date()));
-handler.postDelayed(this::tick,30000);}
+handler.postDelayed(this::tick,30000);}View dockBtn(Intent intent){
+ImageView iv=new ImageView(this);
+ResolveInfo r=getPackageManager().resolveActivity(intent,0);
+if(r!=null)iv.setImageDrawable(r.loadIcon(getPackageManager()));
+int s=(int)(56*dp);
+LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(s,s);
+p.setMargins((int)(12*dp),0,(int)(12*dp),0);
+iv.setLayoutParams(p);
+iv.setOnClickListener(v->{try{startActivity(intent);}catch(Exception ignored){}});
+return iv;}
+void load(String q){
+apps.clear();
+Intent i=new Intent(Intent.ACTION_MAIN);
+i.addCategory(Intent.CATEGORY_LAUNCHER);
+for(ResolveInfo r:getPackageManager().queryIntentActivities(i,0))
+if(r.loadLabel(getPackageManager()).toString().toLowerCase().contains(q.toLowerCase()))apps.add(r);
+Collections.sort(apps,(a,c)->a.loadLabel(getPackageManager()).toString().compareToIgnoreCase(c.loadLabel(getPackageManager()).toString()));
+build();}
+void build(){
+grid.removeAllViews();
+int cols=4;
+int cellW=(pageW-(int)(32*dp))/cols;
+grid.setColumnCount(cols);
+for(ResolveInfo r:apps)grid.addView(cell(r,cellW));}
+View cell(ResolveInfo r,int w){
+LinearLayout l=new LinearLayout(this);
+l.setOrientation(LinearLayout.VERTICAL);l.setGravity(Gravity.CENTER);
+l.setPadding(4,(int)(10*dp),4,(int)(10*dp));
+GridLayout.LayoutParams p=new GridLayout.LayoutParams();p.width=w;
+l.setLayoutParams(p);
+ImageView iv=new ImageView(this);
+iv.setImageDrawable(r.loadIcon(getPackageManager()));
+int icon=(int)(56*dp);
+iv.setLayoutParams(new LinearLayout.LayoutParams(icon,icon));
+l.addView(iv);
+TextView t=new TextView(this);
+t.setText(fancy(r.loadLabel(getPackageManager()).toString()));
+t.setTypeface(serif);t.setTextColor(Color.WHITE);t.setTextSize(11);
+t.setGravity(Gravity.CENTER);t.setMaxLines(1);
+t.setEllipsize(TextUtils.TruncateAt.END);
+l.addView(t);
+l.setOnClickListener(v->{
+Intent i=getPackageManager().getLaunchIntentForPackage(r.activityInfo.packageName);
+if(i!=null)startActivity(i);});
+return l;}
+String fancy(String s){
+StringBuilder o=new StringBuilder();
+for(char c:s.toCharArray()){
+if(c>='A'&&c<='Z')o.appendCodePoint(0x1D400+c-'A');
+else if(c>='a'&&c<='z')o.appendCodePoint(0x1D41A+c-'a');
+else o.append(c);}
+return o.toString();}
+}
